@@ -48,6 +48,11 @@ Para mitigar vulnerabilidades críticas do ecossistema, os artefatos técnicos p
 
 ---
 
+## 🎬 Vídeo Demonstrativo
+[Assista aqui à demonstração prática do protocolo](https://youtu.be/1NmbumDcsV0)
+
+---
+
 ## 💻 Como Executar e Testar a Interface Web3 (Frontend)
 
 A aplicação conta com um painel visual limpo e responsivo integrado nativamente com a biblioteca **Ethers.js (v6)** para comunicação assíncrona com carteiras de extensão do tipo browser (MetaMask).
