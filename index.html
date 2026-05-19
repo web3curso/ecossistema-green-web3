@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecossistema Green - Painel Web3</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #1a2e26; 
+            margin: 0; 
+            padding: 20px; 
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container { 
+            max-width: 800px; 
+            width: 100%;
+            margin: 0 auto; 
+            background-color: #315e4f; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3); 
+        }
+
+        h1 { 
+            color: #b5ffd9; 
+            text-align: center; 
+            margin-bottom: 30px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        h2 { 
+            color: #b5ffd9; 
+            border-bottom: 2px solid #4a7a6a; 
+            padding-bottom: 8px; 
+            margin-top: 25px; 
+        }
+
+        h3 { color: #b5ffd9; font-size: 14px; margin-top: 15px; margin-bottom: 5px; }
+
+        .card { 
+            background-color: #141f1b; 
+            border: 1px solid #2a473d; 
+            border-radius: 8px; 
+            padding: 20px; 
+            margin-bottom: 20px; 
+            color: #e0e0e0;
+        }
+
+        .btn { 
+            background-color: #5f8a7e; 
+            color: white; 
+            border: none; 
+            padding: 12px 20px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 15px; 
+            font-weight: bold; 
+            width: 100%; 
+            margin-top: 10px; 
+            transition: background 0.3s, transform 0.1s; 
+        }
+        
+        .btn:hover { 
+            background-color: #4a7065; 
+        }
+        
+        .btn:active {
+            transform: scale(0.98); 
+        }
+
+        .btn-secondary { background-color: #757575; }
+        .btn-secondary:hover { background-color: #424242; }
+        .btn-danger { background-color: #c62828; }
+        .btn-danger:hover { background-color: #b71c1c; }
+
+        input { 
+            width: 97%; 
+            padding: 10px; 
+            margin-top: 8px; 
+            background-color: #1c2e28;
+            color: #b5ffd9;
+            border: 1px solid #4a7a6a; 
+            border-radius: 6px; 
+            font-size: 14px; 
+        }
+        
+        input::placeholder {
+            color: #6a9686; 
+        }
+
+        .status { 
+            font-weight: bold; 
+            color: #a0d8f0; 
+            word-break: break-all; 
+            margin-top: 10px; 
+        }
+
+        .sub-secao { background: #1c2e28; padding: 15px; border-radius: 6px; margin-top: 15px; border: 1px dashed #4a7a6a; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌱 Painel do Ecossistema Green</h1>
+
+    <div class="card" style="border-left: 5px solid #1565c0;">
+        <h2>🔐 Conectar Carteira</h2>
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <button class="btn" id="btnConectar" onclick="conectarCarteira()">Conectar MetaMask</button>
+            <button class="btn btn-danger" id="btnDesconectar" onclick="desconectarCarteira()" style="display: none; width: auto; padding: 12px 15px;">Desconectar Carteira</button>
+        </div>
+        <p class="status" id="statusCarteira">Carteira: Não conectada</p>
+    </div>
+
+    <div class="card" style="border-left: 5px solid #ef6c00;">
+        <h2>🎨 Módulo de Premiação (NFT + 50 EcoCoins)</h2>
+        <p>Cadastre uma empresa parceira de energia limpa para conceder o Certificado NFT e uma bonificação inicial de 50 tokens criados na Blockchain.</p>
+        
+        <input type="text" id="enderecoEmpresa" placeholder="Endereço (0x...) da Empresa Beneficiária">
+        <button class="btn" onclick="premiarEmpresa()">Gerar NFT + Enviar 50 EcoCoins</button>
+        
+        <p class="status" id="statusNFT"></p>
+    </div>
+
+    <div class="card" style="border-left: 5px solid #2e7d32;">
+        <h2>🥩 Módulo de Staking (EcoCoin)</h2>
+        <p>Deposite seus tokens EcoCoin para render recompensas ecológicas.</p>
+        <input type="number" id="qtdStake" placeholder="Quantidade de EcoCoins para o Stake">
+        <button class="btn" onclick="aprovarTokens()">1º Passo: Aprovar Gasto de Tokens</button>
+        <button class="btn" style="background-color: #388e3c;" onclick="depositarStake()">2º Passo: Depositar no Staking</button>
+        <button class="btn btn-secondary" style="margin-top: 15px;" onclick="retirarStake()">Retirar Fundos + Recompensas</button>
+        <p class="status" id="statusStake"></p>
+    </div>
+
+    <div class="card" style="border-left: 5px solid #6a1b9a;">
+        <h2>🏛️ Governança Decentralizada (DAO)</h2>
+        <p>Gerencie as decisões ecológicas do protocolo enviando e votando diretamente na Sepolia.</p>
+
+        <div class="sub-secao">
+            <h3>📝 1. Cadastrar Nova Proposta (Apenas o Dono)</h3>
+            <input type="text" id="descProposta" placeholder="Ex: Investir fundos em reflorestamento regional">
+            <button class="btn" style="background-color: #6a1b9a;" onclick="criarPropostaDAO()">Enviar Proposta para Blockchain</button>
+        </div>
+
+        <div class="sub-secao">
+            <h3>🗳️ 2. Registrar Voto (Requer possuir EcoCoins)</h3>
+            <input type="number" id="idProposta" placeholder="ID da Proposta (Começa em 0 para a primeira)">
+            <div style="display: flex; gap: 10px; margin-top: 5px;">
+                <button class="btn" style="background-color: #4a148c;" onclick="votarDAO(true)">Votar A Favor</button>
+                <button class="btn btn-secondary" style="background-color: #c62828;" onclick="votarDAO(false)">Votar Contra</button>
+            </div>
+        </div>
+
+        <div class="sub-secao">
+            <h3>📊 3. Apuração de Resultados</h3>
+            <input type="number" id="idConsulta" placeholder="Digitar ID para buscar resultado">
+            <button class="btn btn-secondary" onclick="consultarPropostaDAO()">Buscar Dados na Blockchain</button>
+            <div id="resultadoConsulta" style="margin-top: 10px; font-size: 14px; line-height: 1.6;"></div>
+        </div>
+
+        <p class="status" id="statusDAO"></p>
+    </div>
+</div>
+
+<script>
+    const endereçoEcoCoin = "0xB6318DBEDc39864bCEEA28b5d8BEc7d5d5ca3aa0";
+    const endereçoGreenNFT = "0x0394429BD038670D98bBE4e0b60CC2641a435cB7";
+    const endereçoStaking = "0xDA6db4b4d565471e987dfFCd3991d53deF5cBDE9"; 
+    const endereçoGovernanca = "0x19Cdb37CE49Bb7BA70c73aB1eb05cd09832f9d34";
+
+    let provider;
+    let signer;
+
+    const abiERC20 = [
+        "function approve(address spender, uint256 amount) public returns (bool)",
+        "function mint(address to, uint256 amount) public"
+    ];
+    const abiNFT = ["function safeMint(address to) public"]; 
+    const abiStaking = [
+        "function deposit(uint256 _amount) public", 
+        "function withdraw() public"
+    ];
+    const abiGovernanca = [
+        "function criarProposta(string memory _descricao) public",
+        "function votar(uint256 _propostaId, bool _apoiar) public",
+        "function propostas(uint256 index) public view returns (string memory descricao, uint256 votosFavoraveis, uint256 votosContra, bool executada)"
+    ];
+
+    async function conectarCarteira() {
+        if (!window.ethereum) {
+            alert("MetaMask não encontrada!");
+            return;
+        }
+        try {
+            const contas = await window.ethereum.request({ method: "eth_requestAccounts" });
+            provider = new ethers.BrowserProvider(window.ethereum);
+            signer = await provider.getSigner();
+            
+            document.getElementById("statusCarteira").innerText = "Carteira conectada: " + contas[0];
+            
+            const btnConectar = document.getElementById("btnConectar");
+            btnConectar.style.backgroundColor = "#4caf50";
+            btnConectar.innerText = "Conectado ✔";
+            
+            document.getElementById("btnDesconectar").style.display = "block";
+        } catch (erro) {
+            console.error(erro);
+            document.getElementById("statusCarteira").innerText = "Erro ao conectar.";
+        }
+    }
+
+    async function desconectarCarteira() {
+        signer = null;
+        provider = null;
+        document.getElementById("statusCarteira").innerText = "Carteira: Desconectada localmente.";
+        
+        const btnConectar = document.getElementById("btnConectar");
+        btnConectar.style.backgroundColor = "#5f8a7e";
+        btnConectar.innerText = "Conectar MetaMask";
+        document.getElementById("btnDesconectar").style.display = "none";
+        
+        document.getElementById("statusNFT").innerText = "";
+        document.getElementById("statusStake").innerText = "";
+        document.getElementById("statusDAO").innerText = "";
+        document.getElementById("resultadoConsulta").innerHTML = "";
+
+        alert("Sessão limpa! Lembre-se de trocar a conta manualmente na extensão da MetaMask antes de reconectar.");
+    }
+
+    function verificarConexao() {
+        if (!signer) { alert("Conecte a carteira MetaMask primeiro!"); return false; }
+        return true;
+    }
+
+    if (window.ethereum) {
+        window.ethereum.on('accountsChanged', function (accounts) {
+            if (accounts.length > 0) {
+                provider = new ethers.BrowserProvider(window.ethereum);
+                provider.getSigner().then(s => {
+                    signer = s;
+                    document.getElementById("statusCarteira").innerText = "Carteira conectada: " + accounts[0];
+                });
+            } else {
+                desconectarCarteira();
+            }
+        });
+    }
+
+    async function premiarEmpresa() {
+        if (!verificarConexao()) return;
+        const status = document.getElementById("statusNFT");
+        const destinatario = document.getElementById("enderecoEmpresa").value.trim();
+
+        if (!ethers.isAddress(destinatario)) {
+            alert("Por favor, insira um endereço de carteira Ethereum (0x...) válido.");
+            return;
+        }
+
+        try {
+            status.innerHTML = "⏳ <b>Passo 1/2:</b> Emitindo Certificado NFT para a empresa... Confirme na MetaMask.";
+            const contratoNFT = new ethers.Contract(endereçoGreenNFT, abiNFT, signer);
+            const txNFT = await contratoNFT.safeMint(destinatario);
+            status.innerHTML = "⛏️ Processando o NFT na rede Sepolia...";
+            await txNFT.wait();
+
+            status.innerHTML = "⏳ <b>Passo 2/2:</b> Criando e Enviando bônus de 50 EcoCoins... Confirme a segunda transação.";
+            const contratoToken = new ethers.Contract(endereçoEcoCoin, abiERC20, signer);
+            const cinquentaTokens = ethers.parseUnits("50", 18); 
+            const txToken = await contratoToken.mint(destinatario, cinquentaTokens);
+            status.innerHTML = "⛏️ Armazenando as EcoCoins da empresa na Blockchain...";
+            await txToken.wait();
+
+            status.innerHTML = "🎉 <b>Sucesso Absoluto!</b> A empresa parceira recebeu o GreenNFT e 50 ECO criadas para ela!";
+            document.getElementById("enderecoEmpresa").value = "";
+        } catch (erro) {
+            console.error(erro);
+            status.innerHTML = "❌ Falha na execução. Verifique se você é o <b>Owner</b> do ecossistema.";
+        }
+    }
+
+    async function aprovarTokens() {
+        if (!verificarConexao()) return;
+        const status = document.getElementById("statusStake");
+        const quantidade = document.getElementById("qtdStake").value;
+        if (!quantidade || quantidade <= 0) { alert("Insira uma quantidade válida."); return; }
+        try {
+            status.innerText = "Aguardando aprovação de limite...";
+            const contratoToken = new ethers.Contract(endereçoEcoCoin, abiERC20, signer);
+            const valorFormatado = ethers.parseUnits(quantidade, 18);
+            const tx = await contratoToken.approve(endereçoStaking, valorFormatado);
+            status.innerText = "Processando aprovação na blockchain...";
+            await tx.wait();
+            status.innerText = "Limite Aprovado! Agora clique no 2º Passo para depositar.";
+        } catch (erro) {
+            console.error(erro);
+            status.innerText = "Falha ao aprovar tokens.";
+        }
+    }
+
+    async function depositarStake() {
+        if (!verificarConexao()) return;
+        const status = document.getElementById("statusStake");
+        const quantidade = document.getElementById("qtdStake").value;
+        try {
+            status.innerText = "Chamando o contrato de Staking...";
+            const contratoStaking = new ethers.Contract(endereçoStaking, abiStaking, signer);
+            const valorFormatado = ethers.parseUnits(quantidade, 18);
+            const tx = await contratoStaking.deposit(valorFormatado);
+            status.innerText = "Executando o seu Stake... Aguarde.";
+            await tx.wait();
+            status.innerText = "Sucesso! Seus tokens foram depositados em Stake! 🥩";
+        } catch (erro) {
+            console.error(erro);
+            status.innerText = "Erro ao depositar no Staking. Verifique se aprovou o limite antes.";
+        }
+    }
+
+    // SAQUE OTIMIZADO PARA IGNORAR ESTIMATIVAS DE GAS QUE TRAVAM O ETHERS COM ERC721 FALHO
+    async function retirarStake() {
+        if (!verificarConexao()) return;
+        const status = document.getElementById("statusStake");
+        try {
+            status.innerText = "Solicitando retirada direta na Blockchain...";
+            const contratoStaking = new ethers.Contract(endereçoStaking, abiStaking, signer);
+            
+            // Forçamos o limite de gás manualmente para contornar o travamento da estimativa de erro da carteira
+            const tx = await contratoStaking.withdraw({ gasLimit: 250000 });
+            
+            status.innerText = "Finalizando a sua participação... Aguardando mineração.";
+            await tx.wait();
+            status.innerText = "Saque concluído com sucesso! 💸";
+        } catch (erro) {
+            console.error(erro);
+            status.innerHTML = "❌ <b>Erro de Validação de NFT:</b> O contrato rejeitou o saque pois a carteira atual não possui o NFT com o ID exato exigido pelas regras internas do StakingGreen.sol.";
+        }
+    }
+
+    async function criarPropostaDAO() {
+        if (!verificarConexao()) return;
+        const status = document.getElementById("statusDAO");
+        const descricao = document.getElementById("descProposta").value;
+        if (!descricao) { alert("Digite uma descrição para a proposta."); return; }
+
+        try {
+            status.innerText = "Abrindo MetaMask para criar proposta...";
+            const contratoDAO = new ethers.Contract(endereçoGovernanca, abiGovernanca, signer);
+            const tx = await contratoDAO.criarProposta(descricao);
+            status.innerText = "Criando proposta na rede Sepolia...";
+            await tx.wait();
+            status.innerHTML = "🎉 <b>Proposta criada com sucesso na Blockchain!</b> ID inicial é 0.";
+            document.getElementById("descProposta").value = "";
+        } catch (erro) {
+            console.error(erro);
+            status.innerText = "Erro ao criar proposta. Lembre-se: Apenas o OWNER pode criar.";
+        }
+    }
+
+    async function votarDAO(votoAFavor) {
+        if (!verificarConexao()) return;
+        const status = document.getElementById("statusDAO");
+        const id = document.getElementById("idProposta").value;
+        if (id === "") { alert("Por favor, digite o ID da Proposta."); return; }
+
+        try {
+            status.innerText = "Abrindo MetaMask para assinar o voto...";
+            const contratoDAO = new ethers.Contract(endereçoGovernanca, abiGovernanca, signer);
+            const tx = await contratoDAO.votar(id, votoAFavor);
+            status.innerText = "Contabilizando seu voto na Sepolia...";
+            await tx.wait();
+            status.innerText = `Voto registrado com sucesso para a proposta #${id}! 🏛️`;
+        } catch (erro) {
+            console.error(erro);
+            status.innerText = "Erro ao votar. Causas: ID inexistente, você já votou ou não possui EcoCoins.";
+        }
+    }
+
+    async function consultarPropostaDAO() {
+        if (!verificarConexao()) return;
+        const painelResultado = document.getElementById("resultadoConsulta");
+        const id = document.getElementById("idConsulta").value;
+        if (id === "") { alert("Digite o ID para consulta."); return; }
+
+        try {
+            painelResultado.innerHTML = "<i>Buscando dados no seu contrato real...</i>";
+            const contratoDAO = new ethers.Contract(endereçoGovernanca, abiGovernanca, provider);
+            const dados = await contratoDAO.propostas(id);
+            const votosFavoraveisFormatados = ethers.formatUnits(dados.votosFavoraveis, 18);
+            const votosContraFormatados = ethers.formatUnits(dados.votosContra, 18);
+            
+            painelResultado.innerHTML = `
+                📌 <b>Proposta #${id}:</b> ${dados.descricao}<br>
+                🟩 <b>Votos A Favor (Poder):</b> ${parseFloat(votosFavoraveisFormatados).toFixed(2)} EcoCoins<br>
+                🟥 <b>Votos Contra (Poder):</b> ${parseFloat(votosContraFormatados).toFixed(2)} EcoCoins<br>
+                ⚙️ <b>Executada:</b> ${dados.executada ? "Sim ✅" : "Não ⏳"}
+            `;
+        } catch (erro) {
+            console.error(erro);
+            painelResultado.innerHTML = "<span style='color:red;'>Erro ao buscar. ID inexistente.</span>";
+        }
+    }
+</script>
+
+</body>
+</html>
